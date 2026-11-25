@@ -45,8 +45,6 @@ jobs:
       - name: Build
         run: npm run build
 
-      # NPM_TOKEN is only for the first publish, before trusted publishing is configured.
+      # Authenticates through npm trusted publishing (OIDC), so no token is needed.
       - name: Publish
-        run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish

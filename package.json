@@ -13,10 +13,6 @@
   "bugs": {
     "url": "https://github.com/marcmarine/alfonsina/issues"
   },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
-  },
   "keywords": [
     "astrology",
     "astronomy",

@@ -127,7 +127,23 @@ const chart = alfonsina.chart({
 })
 ```
 
-Every setting is optional; the values above are the defaults, except the conjunction orb. The default orbs are 8° for conjunctions and oppositions, 7° for trines and squares and 5° for sextiles.
+Every setting is optional; the values above are the defaults, except the conjunction orb. Charts look for the five major aspects unless `aspects` lists others:
+
+| Aspect         | Angle | Default orb |
+| -------------- | ----- | ----------- |
+| `conjunction`  | 0°    | 8°          |
+| `semisextile`  | 30°   | 2°          |
+| `semisquare`   | 45°   | 2°          |
+| `sextile`      | 60°   | 5°          |
+| `quintile`     | 72°   | 1°          |
+| `square`       | 90°   | 7°          |
+| `trine`        | 120°  | 7°          |
+| `sesquisquare` | 135°  | 2°          |
+| `biquintile`   | 144°  | 1°          |
+| `quincunx`     | 150°  | 3°          |
+| `opposition`   | 180°  | 8°          |
+
+Semisextile, semisquare, quintile, sesquisquare, biquintile and quincunx are the minor aspects: they are only found when asked for, e.g. `aspects: ['conjunction', 'opposition', 'trine', 'square', 'sextile', 'quincunx']`.
 
 An orb can also be given per point. A pair of points allows the larger of their two orbs, and points left out keep the default orb. For instance, a table by planet for the major aspects:
 

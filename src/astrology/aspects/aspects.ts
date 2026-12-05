@@ -14,7 +14,9 @@ export interface AspectPoint {
 }
 
 export interface AspectOptions {
-  /** Aspects to look for. Default: the five major aspects. */
+  /**
+   * Aspects to look for. Default: the five major aspects; minor aspects only when listed.
+   */
   aspects?: readonly AspectName[]
   /**
    * Orb per aspect in degrees: one number for every point, or one per point, e.g.
@@ -39,12 +41,27 @@ export interface Aspect {
   applying: boolean
 }
 
+/** Aspects looked for when none are given: the five major aspects. */
+export const DEFAULT_ASPECTS: readonly AspectName[] = [
+  'conjunction',
+  'sextile',
+  'square',
+  'trine',
+  'opposition',
+]
+
 /** Default orbs in degrees, the same for every point. */
 export const DEFAULT_ORBS: Readonly<Record<AspectName, number>> = {
   conjunction: 8,
+  semisextile: 2,
+  semisquare: 2,
   sextile: 5,
+  quintile: 1,
   square: 7,
   trine: 7,
+  sesquisquare: 2,
+  biquintile: 1,
+  quincunx: 3,
   opposition: 8,
 }
 
@@ -93,7 +110,7 @@ function pointOrbs(
 
 /** Checks the options and fills in the defaults. */
 function criteria(options: AspectOptions): Criteria {
-  const asked = new Set<string>(options.aspects ?? ASPECT_NAMES)
+  const asked = new Set<string>(options.aspects ?? DEFAULT_ASPECTS)
   for (const name of asked) {
     if (!(ASPECT_NAMES as readonly string[]).includes(name)) {
       throw new RangeError(`Unknown aspect: ${name}`)

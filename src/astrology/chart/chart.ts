@@ -70,7 +70,10 @@ export interface ChartSettings {
   zodiac?: Zodiac
   /** Default `'placidus'`; whole-sign houses where Placidus is undefined. */
   houseSystem?: HouseSystem
-  /** Aspects to look for; `[]` for none. Default: the five major aspects. */
+  /**
+   * Aspects to look for; `[]` for none. Default: the five major aspects; minor aspects only
+   * when listed.
+   */
   aspects?: readonly AspectName[]
   /**
    * Orb per aspect in degrees: one number for every point, or one per point. A pair allows

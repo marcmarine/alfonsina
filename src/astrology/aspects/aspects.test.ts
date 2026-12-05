@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { type AspectName, exactAngle } from '../../core/aspects/index.ts'
-import { aspectsWithin, DEFAULT_ORBS, findAspects } from './aspects.ts'
+import { ASPECT_NAMES, type AspectName, exactAngle } from '../../core/aspects/index.ts'
+import { aspectsWithin, DEFAULT_ASPECTS, DEFAULT_ORBS, findAspects } from './aspects.ts'
 
 describe('findAspects', () => {
   it('finds an aspect within its orb, with separation, orb and exact angle', () => {
@@ -20,11 +20,15 @@ describe('findAspects', () => {
     expect(found?.separation).toBeCloseTo(5, 10)
   })
 
-  it('uses the default orbs, inclusive', () => {
+  it('uses the default orbs, inclusive, for major and minor aspects', () => {
     for (const [aspect, orb] of Object.entries(DEFAULT_ORBS)) {
       const exact = exactAngle(aspect as AspectName)
       const at = (separation: number) =>
-        findAspects({ sun: { longitude: 0 } }, { moon: { longitude: separation } })
+        findAspects(
+          { sun: { longitude: 0 } },
+          { moon: { longitude: separation } },
+          { aspects: ASPECT_NAMES },
+        )
       expect(at(exact - orb + 0.5)[0]?.aspect, aspect).toBe(aspect)
       expect(at(Math.abs(exact - orb))[0]?.aspect, aspect).toBe(aspect)
       expect(at(exact === 0 ? orb + 0.25 : exact - orb - 0.25), aspect).toEqual([])
@@ -119,9 +123,76 @@ describe('findAspects', () => {
   it('rejects unknown aspects and invalid orbs', () => {
     const points = { sun: { longitude: 0 } }
     // @ts-expect-error: not an aspect name
-    expect(() => findAspects(points, points, { aspects: ['quincunx'] })).toThrow(RangeError)
+    expect(() => findAspects(points, points, { aspects: ['septile'] })).toThrow(RangeError)
+    // @ts-expect-error: a synonym, not the aspect's id
+    expect(() => findAspects(points, points, { aspects: ['sesquiquadrate'] })).toThrow(RangeError)
     expect(() => findAspects(points, points, { orbs: { trine: -1 } })).toThrow(RangeError)
     expect(() => findAspects(points, points, { orbs: { trine: Number.NaN } })).toThrow(RangeError)
+  })
+})
+
+describe('minor aspects', () => {
+  const MINOR = ['semisextile', 'semisquare', 'quintile', 'sesquisquare', 'biquintile', 'quincunx']
+
+  it('are searched only when asked for', () => {
+    expect(DEFAULT_ASPECTS).toEqual(['conjunction', 'sextile', 'square', 'trine', 'opposition'])
+    expect(ASPECT_NAMES.filter((name) => !DEFAULT_ASPECTS.includes(name))).toEqual(MINOR)
+    for (const aspect of ASPECT_NAMES.filter((name) => !DEFAULT_ASPECTS.includes(name))) {
+      const pointsB = { moon: { longitude: exactAngle(aspect) } }
+      expect(findAspects({ sun: { longitude: 0 } }, pointsB), aspect).toEqual([])
+      expect(
+        findAspects({ sun: { longitude: 0 } }, pointsB, { aspects: [aspect] })[0]?.aspect,
+        aspect,
+      ).toBe(aspect)
+    }
+  })
+
+  it('report their exact angle, separation and orb like the major ones', () => {
+    const [found] = findAspects(
+      { mercury: { longitude: 10, longitudeSpeed: 1.2 } },
+      { saturn: { longitude: 161.5, longitudeSpeed: 0.05 } },
+      { aspects: ['quincunx'] },
+    )
+    expect(found).toMatchObject({
+      between: ['mercury', 'saturn'],
+      aspect: 'quincunx',
+      exactAngle: 150,
+    })
+    expect(found?.separation).toBeCloseTo(151.5, 10)
+    expect(found?.orb).toBeCloseTo(1.5, 10)
+    // Mercury, the faster, closes the 151.5° gap towards 150°.
+    expect(found?.applying).toBe(true)
+  })
+
+  it('take orbs per point', () => {
+    const options = { aspects: ['semisquare'] as const, orbs: { semisquare: { sun: 3 } } }
+    const sun = { sun: { longitude: 0 } }
+    expect(findAspects(sun, { moon: { longitude: 47.5 } }, options)[0]?.aspect).toBe('semisquare')
+    expect(
+      findAspects({ venus: { longitude: 0 } }, { moon: { longitude: 47.5 } }, options),
+    ).toEqual([])
+  })
+
+  it('follow the smaller-orb rule when wide orbs overlap with a major aspect', () => {
+    const options = { aspects: ASPECT_NAMES, orbs: { sextile: 10, quintile: 10 } }
+    const at = (longitude: number) =>
+      findAspects({ sun: { longitude: 0 } }, { moon: { longitude } }, options)[0]?.aspect
+    expect(at(64)).toBe('sextile')
+    expect(at(68)).toBe('quintile')
+  })
+
+  it('leave the aspects of a chart unchanged unless asked for', () => {
+    const points = {
+      sun: { longitude: 10 },
+      moon: { longitude: 160 },
+      mars: { longitude: 55 },
+      ascendant: { longitude: 82 },
+    }
+    expect(aspectsWithin(points)).toEqual(aspectsWithin(points, { aspects: DEFAULT_ASPECTS }))
+    expect(aspectsWithin(points).map((aspect) => aspect.aspect)).toEqual([])
+    expect(aspectsWithin(points, { aspects: ASPECT_NAMES }).map((aspect) => aspect.aspect)).toEqual(
+      ['quincunx', 'semisquare', 'quintile'],
+    )
   })
 })
 

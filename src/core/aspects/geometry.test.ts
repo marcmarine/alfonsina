@@ -2,8 +2,26 @@ import { describe, expect, it } from 'vitest'
 import { ASPECT_NAMES, exactAngle, offset } from './geometry.ts'
 
 describe('exactAngle', () => {
-  it('gives the angle of each major aspect', () => {
-    expect(ASPECT_NAMES.map(exactAngle)).toEqual([0, 60, 90, 120, 180])
+  it('gives the angle of every aspect, listed by increasing angle', () => {
+    expect(ASPECT_NAMES.map(exactAngle)).toEqual([0, 30, 45, 60, 72, 90, 120, 135, 144, 150, 180])
+    expect(Object.fromEntries(ASPECT_NAMES.map((name) => [name, exactAngle(name)]))).toEqual({
+      conjunction: 0,
+      semisextile: 30,
+      semisquare: 45,
+      sextile: 60,
+      quintile: 72,
+      square: 90,
+      trine: 120,
+      sesquisquare: 135,
+      biquintile: 144,
+      quincunx: 150,
+      opposition: 180,
+    })
+  })
+
+  it('measures the offset from minor aspects too', () => {
+    expect(offset(152, 0, exactAngle('quincunx'))).toBeCloseTo(2, 10)
+    expect(offset(0, 136, exactAngle('sesquisquare'))).toBeCloseTo(-1, 10)
   })
 })
 

@@ -1,16 +1,34 @@
 import { normalizeSigned } from '../degrees/degrees.ts'
 
-/** The major aspects, by increasing exact angle. */
-export const ASPECT_NAMES = ['conjunction', 'sextile', 'square', 'trine', 'opposition'] as const
+/** Every aspect, major and minor, by increasing exact angle. */
+export const ASPECT_NAMES = [
+  'conjunction',
+  'semisextile',
+  'semisquare',
+  'sextile',
+  'quintile',
+  'square',
+  'trine',
+  'sesquisquare',
+  'biquintile',
+  'quincunx',
+  'opposition',
+] as const
 
 /** An aspect's name; the same type wherever aspects are chosen or reported. */
 export type AspectName = (typeof ASPECT_NAMES)[number]
 
 const EXACT_ANGLES: Record<AspectName, number> = {
   conjunction: 0,
+  semisextile: 30,
+  semisquare: 45,
   sextile: 60,
+  quintile: 72,
   square: 90,
   trine: 120,
+  sesquisquare: 135,
+  biquintile: 144,
+  quincunx: 150,
   opposition: 180,
 }
 

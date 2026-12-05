@@ -100,6 +100,23 @@ describe('calculateChart', () => {
     expect(wide.aspects).toEqual(aspectsWithin(wide.points, { orbs: { conjunction: 12 } }))
   })
 
+  it('finds minor aspects only when its settings ask for them', () => {
+    const asked = ['quincunx', 'semisextile', 'trine'] as const
+    const result = chartAt('1990-05-15T12:30:00Z', { aspects: asked })
+    expect(result.aspects).toEqual(aspectsWithin(result.points, { aspects: asked }))
+    const minor = [
+      'semisextile',
+      'semisquare',
+      'quintile',
+      'sesquisquare',
+      'biquintile',
+      'quincunx',
+    ]
+    expect(chartAt('1990-05-15T12:30:00Z').aspects.some((a) => minor.includes(a.aspect))).toBe(
+      false,
+    )
+  })
+
   it('takes orbs per point in its settings', () => {
     const orbs = { trine: { sun: 10, moon: 10, ascendant: 0 }, square: { pluto: 1 } }
     const result = chartAt('1990-05-15T12:30:00Z', { orbs })

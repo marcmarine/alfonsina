@@ -190,6 +190,31 @@ zodiac.signLongitudeParts(54.42) // { sign: 'taurus', degrees: 24, minutes: 25, 
 
 Formatting and translations are left to your app.
 
+## Houses and angles
+
+`houses.at` gives the cusps and the four angles for an instant and a place, without computing the bodies and without an engine:
+
+```ts
+import { houses } from 'alfonsina'
+import { time } from 'alfonsina/core'
+
+const frame = houses.at({
+  instant: time.fromUTC('2026-12-05T10:00:00Z'), // or time.fromJulianDayUT(julianDay)
+  location: { latitude: 40.4168, longitude: -3.7038 },
+  system: 'placidus', // default
+})
+// { houses: { system: 'placidus', cusps: [/* 12 longitudes */] },
+//   angles: { ascendant, mediumCoeli, descendant, imumCoeli }, warnings: [] }
+```
+
+It is synchronous and gives the same cusps and angles as a chart for the same instant and place, with the `DELTA_T_EXTRAPOLATED` and `PLACIDUS_UNDEFINED` warnings.
+
+`houses.houseOf` places a longitude in a set of cusps, for instance a transiting body in the natal houses:
+
+```ts
+houses.houseOf(saturn.longitude, natal.houses.cusps) // 1–12
+```
+
 ## Errors
 
 Every error has a `code` and a message that says what to change. The error classes are exported from `alfonsina`:
@@ -203,7 +228,7 @@ Every error has a `code` and a message that says what to change. The error class
 | `EngineNotReadyError`  | `ENGINE_NOT_READY`  | A date outside the loaded range.                  |
 | `UnsupportedBodyError` | `UNSUPPORTED_BODY`  | A body the engine does not compute.               |
 
-`OutOfRangeError`, `EngineNotReadyError` and `UnsupportedBodyError` extend `EngineError`. Coordinates, settings and orbs out of range throw a `RangeError`.
+`OutOfRangeError`, `EngineNotReadyError` and `UnsupportedBodyError` extend `EngineError`. Coordinates, settings, orbs and other arguments out of range throw a `RangeError`.
 
 ```ts
 import { EngineNotReadyError } from 'alfonsina'

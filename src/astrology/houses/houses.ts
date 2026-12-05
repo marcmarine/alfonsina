@@ -10,6 +10,22 @@ export type Angle = (typeof ANGLES)[number]
 /** House systems of 0.1.0. */
 export type HouseSystem = 'placidus' | 'whole-sign'
 
+const HOUSE_SYSTEMS: readonly HouseSystem[] = ['placidus', 'whole-sign']
+
+/** The house system used when none is given. */
+export const DEFAULT_HOUSE_SYSTEM: HouseSystem = 'placidus'
+
+/**
+ * Checks that a house system is one the library computes.
+ *
+ * @throws {RangeError} For any other value.
+ */
+export function checkHouseSystem(system: HouseSystem): void {
+  if (!HOUSE_SYSTEMS.includes(system)) {
+    throw new RangeError(`Unknown house system: ${system}`)
+  }
+}
+
 /** House cusps as a chart carries them. */
 export interface Houses {
   /** The system actually used: `'whole-sign'` when Placidus is undefined. */
@@ -200,7 +216,7 @@ export function houses(
 
 /**
  * House (1–12) of an ecliptic longitude: the cusp it is at or past and before the next,
- * across the 360° → 0° wrap. Not public in 0.1.0.
+ * across the 360° → 0° wrap. Does not check its input; `houses.houseOf` does.
  */
 export function houseOf(longitude: number, cusps: readonly number[]): number {
   const point = normalize(longitude)

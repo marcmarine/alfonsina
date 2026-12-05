@@ -9,16 +9,21 @@ import {
   type JulianDayTT,
 } from '../../engines/contract/index.ts'
 import { type Aspect, aspectsWithin } from '../aspects/index.ts'
+import { type Coordinates, checkCoordinates } from '../coordinates.ts'
 import {
   ANGLES,
   type Angle,
   angles,
+  checkHouseSystem,
+  DEFAULT_HOUSE_SYSTEM,
   type HouseSystem,
   type Houses,
   houseOf,
   houses,
 } from '../houses/index.ts'
 import { type Sign, signLongitude, signOf } from '../zodiac/index.ts'
+
+export type { Coordinates }
 
 /** A body in a chart. */
 export interface BodyPlacement {
@@ -57,13 +62,6 @@ export type PointPlacement = BodyPlacement | AnglePlacement
 export type ChartPoints = { [B in Body]: BodyPlacement } & { [A in Angle]: AnglePlacement }
 
 /** Geographic coordinates in degrees. */
-export interface Coordinates {
-  /** Geographic latitude, north positive, [−90, 90]. */
-  latitude: number
-  /** Geographic longitude, east positive, [−180, 180]. */
-  longitude: number
-}
-
 /** Zodiacs of 0.1.0. */
 export type Zodiac = 'tropical'
 
@@ -89,28 +87,18 @@ export interface ChartCalculation {
 /** The engine call a chart needs. */
 export type StateFunction = (body: Body, julianDay: JulianDayTT) => BodyState
 
-const HOUSE_SYSTEMS: readonly HouseSystem[] = ['placidus', 'whole-sign']
-
 /** Checks the coordinates and settings, and fills in the defaults. */
 export function resolveSettings(
   coordinates: Coordinates,
   settings: ChartSettings = {},
 ): Required<Pick<ChartSettings, 'zodiac' | 'houseSystem'>> {
-  const { latitude, longitude } = coordinates
-  if (!Number.isFinite(latitude) || Math.abs(latitude) > 90) {
-    throw new RangeError(`Latitude must be a number of degrees in [−90, 90]: ${latitude}`)
-  }
-  if (!Number.isFinite(longitude) || Math.abs(longitude) > 180) {
-    throw new RangeError(`Longitude must be a number of degrees in [−180, 180]: ${longitude}`)
-  }
+  checkCoordinates(coordinates)
   const zodiac = settings.zodiac ?? 'tropical'
   if (zodiac !== 'tropical') {
     throw new RangeError(`Unknown zodiac: ${zodiac}. Only 'tropical' is available.`)
   }
-  const houseSystem = settings.houseSystem ?? 'placidus'
-  if (!HOUSE_SYSTEMS.includes(houseSystem)) {
-    throw new RangeError(`Unknown house system: ${houseSystem}`)
-  }
+  const houseSystem = settings.houseSystem ?? DEFAULT_HOUSE_SYSTEM
+  checkHouseSystem(houseSystem)
   return { zodiac, houseSystem }
 }
 

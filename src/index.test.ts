@@ -15,14 +15,24 @@ describe('alfonsina', () => {
       'OutOfRangeError',
       'UnsupportedBodyError',
       'findAspects',
+      'houses',
       'zodiac',
     ])
+    expect(Object.keys(alfonsina.houses).sort()).toEqual(['at', 'houseOf'])
     expect(Object.keys(alfonsina.zodiac).sort()).toEqual([
       'signLongitude',
       'signLongitudeParts',
       'signOf',
     ])
     expect(alfonsina.zodiac.signOf(54.45)).toBe('taurus')
+  })
+
+  it('exposes houses without a chart or an engine', () => {
+    const { houses } = alfonsina.houses.at({
+      instant: core.time.fromUTC('1990-05-15T12:30:00Z'),
+      location: { latitude: 40.4168, longitude: -3.7038 },
+    })
+    expect(alfonsina.houses.houseOf(houses.cusps[3] as number, houses.cusps)).toBe(4)
   })
 
   it('exposes findAspects', () => {

@@ -10,13 +10,8 @@ import {
   type Zodiac,
 } from '../astrology/chart/index.ts'
 import type { HouseSystem, Houses } from '../astrology/houses/index.ts'
-import {
-  DELTA_T_MODEL,
-  deltaT,
-  fromLocal,
-  isDeltaTExtrapolated,
-  type LocalInstant,
-} from '../core/time/index.ts'
+import { deltaTWarnings } from '../core/time/delta-t.ts'
+import { deltaT, fromLocal, type LocalInstant } from '../core/time/index.ts'
 import type { Warning } from '../core/warning.ts'
 import type { EngineInfo } from '../engines/contract/index.ts'
 
@@ -75,16 +70,6 @@ export interface Chart {
   warnings: Warning[]
 }
 
-function deltaTWarning(instant: LocalInstant): Warning {
-  const { start, end } = DELTA_T_MODEL.measured
-  return {
-    code: 'DELTA_T_EXTRAPOLATED',
-    message:
-      `ΔT at ${instant.utc} is extrapolated: measured values cover ${start} to ${end}. ` +
-      'The Moon, the angles and the houses are less certain than the other positions.',
-  }
-}
-
 /** Builds a chart from the instance's checked `state` and its engine's info. */
 export function chart(state: StateFunction, engine: EngineInfo, input: ChartInput): Chart {
   const { location, settings } = input
@@ -118,10 +103,6 @@ export function chart(state: StateFunction, engine: EngineInfo, input: ChartInpu
       zodiac,
       houseSystem,
     },
-    warnings: [
-      ...local.warnings,
-      ...(isDeltaTExtrapolated(instant.julianDayUT) ? [deltaTWarning(instant)] : []),
-      ...calculation.warnings,
-    ],
+    warnings: [...local.warnings, ...deltaTWarnings(instant), ...calculation.warnings],
   }
 }

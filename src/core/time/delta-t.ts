@@ -1,7 +1,8 @@
 import type { JulianDayUT } from '../../engines/contract/index.ts'
+import type { Warning } from '../warning.ts'
 import { decimalYearFromJulianDay as decimalYear, julianDayFromUTC } from './calendar.ts'
 import { LATEST_MEASURED_DELTA_T, MEASURED_DELTA_T, MEASURED_FIRST_YEAR } from './delta-t-data.ts'
-import type { DateRange } from './types.ts'
+import type { DateRange, Instant } from './types.ts'
 
 /**
  * The single ΔT model of the library, reported in `meta`.
@@ -157,4 +158,21 @@ export function deltaT(julianDay: JulianDayUT): number {
 export function isDeltaTExtrapolated(julianDay: JulianDayUT): boolean {
   const year = decimalYear(julianDay)
   return year < FIRST_YEAR || year > LAST_YEAR
+}
+
+/**
+ * A `DELTA_T_EXTRAPOLATED` warning when ΔT at the instant is extrapolated, or none. Shared
+ * by every result whose angles depend on ΔT.
+ */
+export function deltaTWarnings(instant: Instant): Warning[] {
+  if (!isDeltaTExtrapolated(instant.julianDayUT)) return []
+  const { start, end } = DELTA_T_MODEL.measured
+  return [
+    {
+      code: 'DELTA_T_EXTRAPOLATED',
+      message:
+        `ΔT at ${instant.utc} is extrapolated: measured values cover ${start} to ${end}. ` +
+        'The Moon, the angles and the houses are less certain than the other positions.',
+    },
+  ]
 }

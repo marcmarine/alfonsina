@@ -125,6 +125,122 @@ describe('findAspects', () => {
   })
 })
 
+describe('orbs per point', () => {
+  // A per-planet table for the major aspects, as an application may pass one.
+  const planets = (luminaries: number, personal: number, social: number, outer: number) => ({
+    sun: luminaries,
+    moon: luminaries,
+    mercury: personal,
+    venus: personal,
+    mars: personal,
+    jupiter: social,
+    saturn: social,
+    uranus: outer,
+    neptune: outer,
+    pluto: outer,
+    ascendant: 0,
+    mediumCoeli: 0,
+    descendant: 0,
+    imumCoeli: 0,
+  })
+  const PLANET_ORBS = {
+    conjunction: planets(9, 7, 9, 5),
+    opposition: planets(9, 7, 9, 5),
+    square: planets(9, 7, 9, 5),
+    trine: planets(9, 7, 9, 5),
+    sextile: planets(5, 5, 5, 5),
+  }
+
+  it('allows the larger orb of the two points', () => {
+    const sun = { sun: { longitude: 110 } }
+    const pluto = { pluto: { longitude: 297 } } // 7° from the opposition
+    expect(findAspects(sun, pluto, { orbs: PLANET_ORBS })[0]).toMatchObject({
+      between: ['sun', 'pluto'],
+      aspect: 'opposition',
+    })
+    // The order of the points does not matter.
+    expect(findAspects(pluto, sun, { orbs: PLANET_ORBS })[0]?.aspect).toBe('opposition')
+    // Neither point reaches 9.5°.
+    expect(findAspects(sun, { pluto: { longitude: 299.5 } }, { orbs: PLANET_ORBS })).toEqual([])
+  })
+
+  it('finds no aspect when it is beyond both orbs', () => {
+    const orbs = { trine: { mars: 5, saturn: 5 } }
+    const mars = { mars: { longitude: 0 } }
+    expect(findAspects(mars, { saturn: { longitude: 125.5 } }, { orbs })).toEqual([])
+    expect(findAspects(mars, { saturn: { longitude: 125 } }, { orbs })[0]?.aspect).toBe('trine')
+  })
+
+  it('gives an angle with orb 0 the orb of the other point', () => {
+    const ascendant = { ascendant: { longitude: 0 } }
+    const sunTrine = findAspects(ascendant, { sun: { longitude: 128.5 } }, { orbs: PLANET_ORBS })
+    expect(sunTrine[0]?.aspect).toBe('trine')
+    const plutoTrine = findAspects(
+      ascendant,
+      { pluto: { longitude: 128.5 } },
+      { orbs: PLANET_ORBS },
+    )
+    expect(plutoTrine).toEqual([])
+  })
+
+  it('keeps the default orb for points left out of a map, and for aspects left out', () => {
+    const orbs = { square: { sun: 2 } }
+    const sun = { sun: { longitude: 0 } }
+    // Moon is not in the map: the pair allows max(2, 7).
+    expect(findAspects(sun, { moon: { longitude: 96.5 } }, { orbs })[0]?.aspect).toBe('square')
+    expect(
+      findAspects({ ascendant: { longitude: 0 } }, { moon: { longitude: 97 } }, { orbs })[0],
+    ).toMatchObject({ aspect: 'square' })
+    // Trine is not in `orbs`: its default orb applies.
+    expect(findAspects(sun, { moon: { longitude: 127 } }, { orbs })[0]?.aspect).toBe('trine')
+  })
+
+  it('is inclusive at the orb limit', () => {
+    const orbs = { sextile: { venus: 3, mars: 4 } }
+    const venus = { venus: { longitude: 0 } }
+    expect(findAspects(venus, { mars: { longitude: 64 } }, { orbs })[0]?.aspect).toBe('sextile')
+    expect(findAspects(venus, { mars: { longitude: 64.01 } }, { orbs })).toEqual([])
+  })
+
+  it('gives the same aspects as before when every orb is a number', () => {
+    const pointsA = { sun: { longitude: 12, longitudeSpeed: 1 }, moon: { longitude: 200 } }
+    const pointsB = { mars: { longitude: 135 }, ascendant: { longitude: 18 } }
+    const same = Object.fromEntries(
+      Object.entries(DEFAULT_ORBS).map(([aspect, orb]) => [
+        aspect,
+        Object.fromEntries(['sun', 'moon', 'mars', 'ascendant'].map((point) => [point, orb])),
+      ]),
+    )
+    expect(findAspects(pointsA, pointsB, { orbs: same })).toEqual(findAspects(pointsA, pointsB))
+    expect(findAspects(pointsA, pointsB, { orbs: DEFAULT_ORBS })).toEqual(
+      findAspects(pointsA, pointsB),
+    )
+  })
+
+  it('applies to the aspects within one chart', () => {
+    // 8.5° from the opposition: beyond the default 8°, within the Sun's 9°.
+    const points = { sun: { longitude: 110 }, pluto: { longitude: 298.5 } }
+    expect(aspectsWithin(points)).toEqual([])
+    expect(aspectsWithin(points, { orbs: PLANET_ORBS })[0]?.aspect).toBe('opposition')
+  })
+
+  it('rejects unknown points and invalid orbs in a map', () => {
+    const points = { sun: { longitude: 0 } }
+    // @ts-expect-error: not a chart point
+    expect(() => findAspects(points, points, { orbs: { trine: { chiron: 2 } } })).toThrow(
+      /Unknown point in the trine orbs: chiron/,
+    )
+    expect(() => findAspects(points, points, { orbs: { trine: { sun: -1 } } })).toThrow(RangeError)
+    expect(() => findAspects(points, points, { orbs: { trine: { sun: Number.NaN } } })).toThrow(
+      RangeError,
+    )
+    // @ts-expect-error: neither a number nor a map
+    expect(() => findAspects(points, points, { orbs: { trine: '5' } })).toThrow(RangeError)
+    // @ts-expect-error: neither a number nor a map
+    expect(() => findAspects(points, points, { orbs: { trine: null } })).toThrow(RangeError)
+  })
+})
+
 describe('aspectsWithin', () => {
   const points = {
     ascendant: { longitude: 100 },

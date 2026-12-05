@@ -16,8 +16,12 @@ export interface AspectPoint {
 export interface AspectOptions {
   /** Aspects to look for. Default: the five major aspects. */
   aspects?: readonly AspectName[]
-  /** Orb per aspect in degrees; aspects left out keep their default orb. */
-  orbs?: Partial<Record<AspectName, number>>
+  /**
+   * Orb per aspect in degrees: one number for every point, or one per point, e.g.
+   * `{ trine: { sun: 9, mercury: 7, ascendant: 0 } }`. A pair allows the larger orb of its
+   * two points; points left out of a map, and aspects left out, keep the default orb.
+   */
+  orbs?: Partial<Record<AspectName, number | Partial<Record<ChartPoint, number>>>>
 }
 
 /** An aspect found between two points. */
@@ -46,9 +50,45 @@ export const DEFAULT_ORBS: Readonly<Record<AspectName, number>> = {
 
 type AspectPoints = Partial<Record<ChartPoint, AspectPoint>>
 
+/** The orb each point allows for one aspect. */
+type PointOrbs = (point: ChartPoint) => number
+
 interface Criteria {
   aspects: readonly AspectName[]
-  orbs: Readonly<Record<AspectName, number>>
+  orbs: Readonly<Record<AspectName, PointOrbs>>
+}
+
+const CHART_POINT_SET: ReadonlySet<string> = new Set(CHART_POINTS)
+
+function checkOrb(orb: unknown, label: string): number {
+  if (typeof orb !== 'number' || !Number.isFinite(orb) || orb < 0) {
+    throw new RangeError(`The ${label} orb must be a finite number of degrees ≥ 0: ${orb}`)
+  }
+  return orb
+}
+
+/** Checks one aspect's orb option and turns it into the orb of each point. */
+function pointOrbs(
+  aspect: AspectName,
+  option: number | Partial<Record<ChartPoint, number>> | undefined,
+): PointOrbs {
+  if (option === undefined) {
+    const orb = DEFAULT_ORBS[aspect]
+    return () => orb
+  }
+  if (typeof option !== 'object' || option === null || Array.isArray(option)) {
+    const orb = checkOrb(option, aspect)
+    return () => orb
+  }
+  for (const [point, orb] of Object.entries(option)) {
+    if (!CHART_POINT_SET.has(point)) {
+      throw new RangeError(`Unknown point in the ${aspect} orbs: ${point}`)
+    }
+    checkOrb(orb, `${aspect} ${point}`)
+  }
+  const orbs = option as Partial<Record<ChartPoint, number>>
+  const fallback = DEFAULT_ORBS[aspect]
+  return (point) => orbs[point] ?? fallback
 }
 
 /** Checks the options and fills in the defaults. */
@@ -59,19 +99,17 @@ function criteria(options: AspectOptions): Criteria {
       throw new RangeError(`Unknown aspect: ${name}`)
     }
   }
-  const orbs = { ...DEFAULT_ORBS, ...options.orbs }
+  const orbs = {} as Record<AspectName, PointOrbs>
   for (const name of ASPECT_NAMES) {
-    const orb = orbs[name]
-    if (!Number.isFinite(orb) || orb < 0) {
-      throw new RangeError(`The ${name} orb must be a finite number of degrees ≥ 0: ${orb}`)
-    }
+    orbs[name] = pointOrbs(name, options.orbs?.[name])
   }
   return { aspects: ASPECT_NAMES.filter((name) => asked.has(name)), orbs }
 }
 
 /**
- * The aspect between two points, if any is within its orb. When orbs are wide enough for
- * two aspects to match, the one with the smaller orb wins.
+ * The aspect between two points, if any is within its orb: the larger of the orbs the two
+ * points allow for it. When orbs are wide enough for two aspects to match, the one with the
+ * smaller orb wins.
  */
 function aspectBetween(
   pointA: ChartPoint,
@@ -85,7 +123,8 @@ function aspectBetween(
   for (const aspect of aspects) {
     const exact = exactAngle(aspect)
     const orb = Math.abs(separation - exact)
-    if (orb > orbs[aspect] || (found && found.orb <= orb)) continue
+    const allowed = Math.max(orbs[aspect](pointA), orbs[aspect](pointB))
+    if (orb > allowed || (found && found.orb <= orb)) continue
     // The orb shrinks when the aspect offset and the relative speed have opposite signs.
     const relativeSpeed = (a.longitudeSpeed ?? 0) - (b.longitudeSpeed ?? 0)
     const applying = offset(a.longitude, b.longitude, exact) * relativeSpeed < 0

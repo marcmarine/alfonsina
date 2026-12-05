@@ -129,6 +129,42 @@ const chart = alfonsina.chart({
 
 Every setting is optional; the values above are the defaults, except the conjunction orb. The default orbs are 8° for conjunctions and oppositions, 7° for trines and squares and 5° for sextiles.
 
+An orb can also be given per point. A pair of points allows the larger of their two orbs, and points left out keep the default orb. For instance, a table by planet for the major aspects:
+
+```ts
+const majorOrbs = (luminaries: number, personal: number, social: number, outer: number) => ({
+  sun: luminaries,
+  moon: luminaries,
+  mercury: personal,
+  venus: personal,
+  mars: personal,
+  jupiter: social,
+  saturn: social,
+  uranus: outer,
+  neptune: outer,
+  pluto: outer,
+  ascendant: 0,
+  mediumCoeli: 0,
+  descendant: 0,
+  imumCoeli: 0,
+})
+
+alfonsina.chart({
+  ...input,
+  settings: {
+    orbs: {
+      conjunction: majorOrbs(9, 7, 9, 5),
+      opposition: majorOrbs(9, 7, 9, 5),
+      square: majorOrbs(9, 7, 9, 5),
+      trine: majorOrbs(9, 7, 9, 5),
+      sextile: 5,
+    },
+  },
+})
+```
+
+With these orbs a Sun–Pluto opposition is found up to 9° (the Sun's orb), and an aspect to an angle takes the other point's orb.
+
 The result:
 
 - **`instant`**: the moment as `local` and `utc` text, and as Julian Days in UT and TT.

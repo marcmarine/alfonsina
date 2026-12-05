@@ -8,7 +8,7 @@ import {
   type BodyState,
   type JulianDayTT,
 } from '../../engines/contract/index.ts'
-import { type Aspect, aspectsWithin } from '../aspects/index.ts'
+import { type Aspect, type AspectOptions, aspectsWithin } from '../aspects/index.ts'
 import { type Coordinates, checkCoordinates } from '../coordinates.ts'
 import {
   ANGLES,
@@ -72,8 +72,11 @@ export interface ChartSettings {
   houseSystem?: HouseSystem
   /** Aspects to look for; `[]` for none. Default: the five major aspects. */
   aspects?: readonly AspectName[]
-  /** Orb per aspect in degrees; aspects left out keep their default orb. */
-  orbs?: Partial<Record<AspectName, number>>
+  /**
+   * Orb per aspect in degrees: one number for every point, or one per point. A pair allows
+   * the larger orb of its two points; whatever is left out keeps the default orb.
+   */
+  orbs?: AspectOptions['orbs']
 }
 
 /** What the astrology layer computes for a chart; the API adds the instant, place and meta. */

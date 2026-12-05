@@ -100,6 +100,15 @@ describe('calculateChart', () => {
     expect(wide.aspects).toEqual(aspectsWithin(wide.points, { orbs: { conjunction: 12 } }))
   })
 
+  it('takes orbs per point in its settings', () => {
+    const orbs = { trine: { sun: 10, moon: 10, ascendant: 0 }, square: { pluto: 1 } }
+    const result = chartAt('1990-05-15T12:30:00Z', { orbs })
+    expect(result.aspects).toEqual(aspectsWithin(result.points, { orbs }))
+    expect(() => chartAt('1990-05-15T12:30:00Z', { orbs: { trine: { sun: -1 } } })).toThrow(
+      RangeError,
+    )
+  })
+
   it('returns plain data', () => {
     const result = calculateChart(state, instant, MADRID)
     expect(JSON.parse(JSON.stringify(result))).toEqual(result)

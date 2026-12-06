@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/marcmarine/alfonsina/compare/alfonsina-v0.1.0...alfonsina-v0.2.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** AspectName and ASPECT_NAMES now include the six minor aspects.
+
+### Features
+
+* **astrology:** Add orbs per point ([e53e4d0](https://github.com/marcmarine/alfonsina/commit/e53e4d079f3b0fa90131c4c1deca536fb51f3802))
+* **astrology:** Export houses and angles ([d3a5a44](https://github.com/marcmarine/alfonsina/commit/d3a5a44e1b3617cdb44f4c1573e31f7b04de8e23))
+* **core:** Add minor aspects ([c3e6bdf](https://github.com/marcmarine/alfonsina/commit/c3e6bdf80b41553a0c5174060c21db8dee76f9f4))
+
 ## 0.1.0 (2026-11-24)
 
 

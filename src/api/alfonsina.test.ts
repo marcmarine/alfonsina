@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeEngine } from '../../tests/engine-conformance/fake-engine.ts'
+import { fromUTC } from '../core/time/index.ts'
 import { caelusEngine } from '../engines/caelus/index.ts'
 import {
   type AstronomyEngine,
@@ -34,12 +35,12 @@ function spiedEngine(coverage?: TimeRange): AstronomyEngine & { loads: TimeRange
 }
 
 describe('Alfonsina.create', () => {
-  it('loads 1900–2100 by default', async () => {
+  it('loads 1900–2099 by default', async () => {
     const engine = spiedEngine()
     const alfonsina = await Alfonsina.create({ engine })
     expect(engine.loads).toHaveLength(1)
     expect(engine.loads[0]?.start).toBeCloseTo(2415020.5, 3)
-    expect(engine.loads[0]?.end).toBeCloseTo(2488069.5, 2)
+    expect(engine.loads[0]?.end).toBe(fromUTC('2100-01-01T00:00:00Z').julianDayTT)
     expect(alfonsina.engine.state('sun', JD_1950).body).toBe('sun')
     expect(alfonsina.engine.state('moon', JD_2050).body).toBe('moon')
   })
@@ -98,6 +99,18 @@ describe('the coverage limits, in whole UTC days', () => {
     ] as const) {
       expect(alfonsina.chart({ date, time, location }).instant.utc).toContain(`${date}T${time}`)
     }
+  })
+})
+
+describe('a range whose end has no time', () => {
+  it('covers charts during its last day', async () => {
+    const alfonsina = await Alfonsina.create({
+      engine: caelusEngine(),
+      range: { start: '1885-01-01', end: '2099-12-31' },
+    })
+    const location = { latitude: 40.4168, longitude: -3.7038, timezone: 'Europe/Madrid' }
+    const chart = alfonsina.chart({ date: '2099-12-31', time: '14:30', location })
+    expect(chart.instant.utc).toBe('2099-12-31T13:30:00Z')
   })
 })
 

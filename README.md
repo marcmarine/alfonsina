@@ -77,18 +77,20 @@ caelus is the simplest start: it works everywhere with no files to serve. naelos
 
 ### Loading dates
 
-Engines prepare their data up front, for a range of dates. `create` loads 1900–2100 by default (cut to the engine's coverage); pass `range` to load something else, and `alfonsina.load` to add more later:
+Engines prepare their data up front, for a range of dates. `create` loads 1900–2099 by default (cut to the engine's coverage); pass `range` to load something else, and `alfonsina.load` to add more later:
 
 ```ts
 import { naelosEngine } from 'alfonsina/engines/naelos'
 
 const alfonsina = await Alfonsina.create({
   engine: naelosEngine(),
-  range: { start: '1950-01-01', end: '2050-01-01' },
+  range: { start: '1950-01-01', end: '2049-12-31' },
 })
 
-await alfonsina.load({ start: '1700-01-01', end: '1800-01-01' })
+await alfonsina.load({ start: '1700-01-01', end: '1799-12-31' })
 ```
+
+Dates are in UTC and both ends are included: an `end` without a time covers that whole day, and one with a time (`'2049-12-31T18:00:00Z'`) ends at that instant.
 
 A chart outside the loaded dates throws `EngineNotReadyError`, whose message says which `load` call to make. With caelus, loading only checks the range against its coverage.
 

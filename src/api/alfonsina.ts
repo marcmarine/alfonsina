@@ -10,13 +10,13 @@ import {
 import { type Chart, type ChartInput, chart } from './chart.ts'
 
 /** Range loaded when `create` gets none, cut to the engine's coverage. */
-export const DEFAULT_RANGE: DateRange = { start: '1900-01-01', end: '2100-01-01' }
+export const DEFAULT_RANGE: DateRange = { start: '1900-01-01', end: '2099-12-31' }
 
 export interface AlfonsinaOptions {
   /** The engine to compute with, e.g. `caelusEngine()` or `naelosEngine()`. */
   engine: AstronomyEngine
   /**
-   * Dates to load now, in UTC. Default: 1900–2100, cut to the engine's coverage. Any other
+   * Dates to load now, in UTC. Default: 1900–2099, cut to the engine's coverage. Any other
    * range must fit in the coverage, or `create` throws `OutOfRangeError`.
    */
   range?: DateRange
@@ -73,7 +73,7 @@ export interface Alfonsina {
 
 export const Alfonsina = {
   /**
-   * Creates an instance and loads `range` (default 1900–2100) into the engine. With
+   * Creates an instance and loads `range` (default 1900–2099) into the engine. With
    * `alfonsina.load`, the only async calls of the API; everything else is synchronous.
    */
   async create(options: AlfonsinaOptions): Promise<Alfonsina> {

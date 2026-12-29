@@ -63,18 +63,29 @@ describe('UT and TT', () => {
 
 describe('toTimeRange', () => {
   it('converts both ends to Julian Days TT', () => {
-    const range = toTimeRange({ start: '1900-01-01', end: '2100-01-01' })
-    expect(range.start).toBe(fromUTC('1900-01-01').julianDayTT)
-    expect(range.end).toBe(fromUTC('2100-01-01').julianDayTT)
+    const range = toTimeRange({ start: '1900-01-01T06:00:00Z', end: '2100-01-01T18:30:00Z' })
+    expect(range.start).toBe(fromUTC('1900-01-01T06:00:00Z').julianDayTT)
+    expect(range.end).toBe(fromUTC('2100-01-01T18:30:00Z').julianDayTT)
+  })
+
+  it('includes the whole end day when it has no time', () => {
+    const range = toTimeRange({ start: '1990-05-15', end: '1990-05-15' })
+    expect(range.start).toBe(fromUTC('1990-05-15').julianDayTT)
+    expect(range.end).toBe(fromUTC('1990-05-16').julianDayTT)
   })
 
   it('accepts a range of a single instant', () => {
-    const range = toTimeRange({ start: '1990-05-15', end: '1990-05-15' })
+    const instant = '1990-05-15T12:30:00Z'
+    const range = toTimeRange({ start: instant, end: instant })
     expect(range.start).toBe(range.end)
   })
 
   it('rejects a range that ends before it starts', () => {
     expect(() => toTimeRange({ start: '2100-01-01', end: '1900-01-01' })).toThrow(InvalidDateError)
+  })
+
+  it('rejects a whole end day just before the start', () => {
+    expect(() => toTimeRange({ start: '1990-05-16', end: '1990-05-15' })).toThrow(InvalidDateError)
   })
 
   it('rejects an invalid end', () => {

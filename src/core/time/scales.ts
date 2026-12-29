@@ -78,8 +78,12 @@ export function fromUTC(utc: string): Instant {
  */
 export function toTimeRange(range: DateRange): TimeRange {
   const start = fromUTC(range.start).julianDayTT
-  const end = fromUTC(range.end).julianDayTT
-  if (end < start) {
+  const written = fromUTC(range.end)
+  const isWholeDay = !range.end.includes('T')
+  const end = isWholeDay
+    ? fromJulianDayUT((written.julianDayUT + 1) as JulianDayUT).julianDayTT
+    : written.julianDayTT
+  if (isWholeDay ? end <= start : end < start) {
     throw new InvalidDateError(
       `${range.start}/${range.end}`,
       'the range ends before it starts',

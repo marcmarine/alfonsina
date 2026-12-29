@@ -14,6 +14,7 @@ export interface Instant {
  */
 export interface DateRange {
   start: string
+  /** Without a time, includes that whole day. */
   end: string
 }
 

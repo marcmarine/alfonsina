@@ -152,8 +152,7 @@ export function deltaT(julianDay: JulianDayUT): number {
 }
 
 /**
- * Whether ΔT at an instant comes from the polynomials rather than measured values. Results
- * for such instants carry a warning.
+ * Whether ΔT at an instant comes from the polynomials rather than measured values.
  */
 export function isDeltaTExtrapolated(julianDay: JulianDayUT): boolean {
   const year = decimalYear(julianDay)
@@ -169,12 +168,16 @@ export type DeltaTWarning = Warning<
   }
 >
 
+/** Years past the measured values without a warning: ΔT is still good to about a second. */
+const GRACE_YEARS = 1
+
 /**
  * A `DELTA_T_EXTRAPOLATED` warning when ΔT at the instant is extrapolated, or none. Shared
  * by every result whose angles depend on ΔT.
  */
 export function deltaTWarnings(instant: Instant): DeltaTWarning[] {
-  if (!isDeltaTExtrapolated(instant.julianDayUT)) return []
+  const year = decimalYear(instant.julianDayUT)
+  if (year >= FIRST_YEAR && year <= LAST_YEAR + GRACE_YEARS) return []
   const { start, end } = DELTA_T_MODEL.measured
   return [
     {

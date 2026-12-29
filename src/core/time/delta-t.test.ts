@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { JulianDayUT } from '../../engines/contract/index.ts'
 import { decimalYearFromJulianDay, julianDayFromUTC } from './calendar.ts'
-import { DELTA_T_MODEL, deltaT, espenakMeeus, isDeltaTExtrapolated } from './delta-t.ts'
+import {
+  DELTA_T_MODEL,
+  deltaT,
+  deltaTWarnings,
+  espenakMeeus,
+  isDeltaTExtrapolated,
+} from './delta-t.ts'
+import { fromJulianDayUT } from './scales.ts'
 
 function at(utc: string): JulianDayUT {
   return julianDayFromUTC(utc) as JulianDayUT
@@ -67,5 +74,15 @@ describe('isDeltaTExtrapolated', () => {
     expect(isDeltaTExtrapolated(at('1656-12-31'))).toBe(true)
     expect(isDeltaTExtrapolated(at('2026-10-02'))).toBe(true)
     expect(isDeltaTExtrapolated(at('2100-01-01'))).toBe(true)
+  })
+})
+
+describe('deltaTWarnings', () => {
+  it('warns from a year after the latest measured value', () => {
+    const latest = at(DELTA_T_MODEL.measured.end)
+    const codes = (days: number) =>
+      deltaTWarnings(fromJulianDayUT((latest + days) as JulianDayUT)).map(({ code }) => code)
+    expect(codes(360)).toEqual([])
+    expect(codes(370)).toEqual(['DELTA_T_EXTRAPOLATED'])
   })
 })

@@ -2,6 +2,7 @@ import type { Aspect } from '../astrology/aspects/index.ts'
 import {
   type ChartPoints,
   type ChartSettings,
+  type ChartWarning,
   type Coordinates,
   calculateChart,
   findSunrise,
@@ -12,7 +13,6 @@ import {
 import type { HouseSystem, Houses } from '../astrology/houses/index.ts'
 import { deltaTWarnings } from '../core/time/delta-t.ts'
 import { deltaT, fromLocal, type LocalInstant } from '../core/time/index.ts'
-import type { Warning } from '../core/warning.ts'
 import type { EngineInfo } from '../engines/contract/index.ts'
 
 /** Where a chart is cast, and how to read its local time. */
@@ -67,7 +67,7 @@ export interface Chart {
   /** Aspects between the points, each pair once, in traditional order. */
   aspects: Aspect[]
   meta: ChartMeta
-  warnings: Warning[]
+  warnings: ChartWarning[]
 }
 
 /** Builds a chart from the instance's checked `state` and its engine's info. */

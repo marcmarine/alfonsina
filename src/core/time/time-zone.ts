@@ -5,12 +5,27 @@ import { InvalidDateError, InvalidTimeZoneError } from './errors.ts'
 import { fromJulianDayUT } from './scales.ts'
 import type { LocalInstant, LocalTime } from './types.ts'
 
-/** Codes of the warnings that reading a local time can produce. */
-export type TimeWarningCode = 'AMBIGUOUS_LOCAL_TIME' | 'NONEXISTENT_LOCAL_TIME'
+/** The warnings that reading a local time can produce. Times are ISO 8601. */
+export type TimeWarning =
+  | Warning<
+      'AMBIGUOUS_LOCAL_TIME',
+      {
+        /** The local time asked for, without an offset. */
+        requested: string
+        /** The reading used: the first one. */
+        local: string
+        /** The second reading. */
+        alternative: string
+        timezone: string
+      }
+    >
+  | Warning<'NONEXISTENT_LOCAL_TIME', { requested: string; local: string; timezone: string }>
+
+export type TimeWarningCode = TimeWarning['code']
 
 export interface LocalTimeResult {
   instant: LocalInstant
-  warnings: Warning[]
+  warnings: TimeWarning[]
 }
 
 const UNIX_EPOCH_JULIAN_DAY = 2440587.5
@@ -153,8 +168,8 @@ export function fromLocal(input: LocalTime): LocalTimeResult {
     .filter((reading) => offsetAt(formatter, reading.epoch) === reading.offset)
     .sort((a, b) => a.epoch - b.epoch)
 
-  const asked = `${input.date}T${input.time}`
-  const [first] = readings
+  const requested = `${input.date}T${input.time}`
+  const [first, second] = readings
   if (first === undefined) {
     // Nonexistent: read with the offset in force before the gap, which lands after it.
     const epoch = wallClock - before * 1000
@@ -165,23 +180,30 @@ export function fromLocal(input: LocalTime): LocalTimeResult {
         {
           code: 'NONEXISTENT_LOCAL_TIME',
           message:
-            `Local time ${asked} does not exist in ${input.timezone} (clocks were set forward); ` +
+            `Local time ${requested} does not exist in ${input.timezone} (clocks were set forward); ` +
             `it was read as ${instant.local}. Give utcOffset to choose another reading.`,
+          details: { requested, local: instant.local, timezone: input.timezone },
         },
       ],
     }
   }
 
   const instant = toLocalInstant(first.epoch, first.offset)
-  if (readings.length === 1) return { instant, warnings: [] }
+  if (second === undefined) return { instant, warnings: [] }
   return {
     instant,
     warnings: [
       {
         code: 'AMBIGUOUS_LOCAL_TIME',
         message:
-          `Local time ${asked} occurs twice in ${input.timezone} (clocks were set back); ` +
+          `Local time ${requested} occurs twice in ${input.timezone} (clocks were set back); ` +
           `the first one, ${instant.local}, was used. Give utcOffset to choose the other.`,
+        details: {
+          requested,
+          local: instant.local,
+          alternative: toLocalInstant(second.epoch, second.offset).local,
+          timezone: input.timezone,
+        },
       },
     ],
   }

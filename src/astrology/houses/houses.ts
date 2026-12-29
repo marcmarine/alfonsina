@@ -34,9 +34,11 @@ export interface Houses {
   cusps: number[]
 }
 
+export type HousesWarning = Warning<'PLACIDUS_UNDEFINED', { latitude: number }>
+
 export interface HousesResult {
   houses: Houses
-  warnings: Warning[]
+  warnings: HousesWarning[]
 }
 
 const RADIANS_PER_DEGREE = Math.PI / 180
@@ -206,6 +208,7 @@ export function houses(
           message:
             `Placidus houses are undefined at latitude ${latitude}° (beyond the polar ` +
             'circles some degrees never rise or set); whole-sign houses were used instead.',
+          details: { latitude },
         },
       ],
     }

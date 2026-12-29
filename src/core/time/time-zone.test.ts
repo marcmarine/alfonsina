@@ -38,7 +38,12 @@ describe('fromLocal with a time zone', () => {
       expect(instant.local).toBe('2024-10-27T02:30:00+02:00')
       expect(warnings).toHaveLength(1)
       expect(warnings[0]?.code).toBe('AMBIGUOUS_LOCAL_TIME')
-      expect(warnings[0]?.message).toContain('2024-10-27T02:30:00+02:00')
+      expect(warnings[0]?.details).toEqual({
+        requested: '2024-10-27T02:30',
+        local: '2024-10-27T02:30:00+02:00',
+        alternative: '2024-10-27T02:30:00+01:00',
+        timezone: 'Europe/Madrid',
+      })
     })
 
     it('moves a skipped time forward by the gap and warns', () => {
@@ -51,7 +56,11 @@ describe('fromLocal with a time zone', () => {
       expect(instant.local).toBe('2024-03-31T03:30:00+02:00')
       expect(warnings).toHaveLength(1)
       expect(warnings[0]?.code).toBe('NONEXISTENT_LOCAL_TIME')
-      expect(warnings[0]?.message).toContain('2024-03-31T03:30:00+02:00')
+      expect(warnings[0]?.details).toEqual({
+        requested: '2024-03-31T02:30',
+        local: '2024-03-31T03:30:00+02:00',
+        timezone: 'Europe/Madrid',
+      })
     })
 
     it('does not warn just before or after a change', () => {

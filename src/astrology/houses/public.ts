@@ -1,9 +1,8 @@
 // The `houses` namespace of `alfonsina`. Only public functions live here: everything this
 // file exports is published.
 import { apparentSiderealTime, trueObliquity } from '../../core/earth/index.ts'
-import { deltaTWarnings } from '../../core/time/delta-t.ts'
+import { type DeltaTWarning, deltaTWarnings } from '../../core/time/delta-t.ts'
 import type { Instant } from '../../core/time/index.ts'
-import type { Warning } from '../../core/warning.ts'
 import { type Coordinates, checkCoordinates } from '../coordinates.ts'
 import {
   type Angle,
@@ -12,6 +11,7 @@ import {
   DEFAULT_HOUSE_SYSTEM,
   type HouseSystem,
   type Houses,
+  type HousesWarning,
   houseOf as houseOfCusps,
   houses as housesFor,
 } from './houses.ts'
@@ -35,7 +35,7 @@ import {
 export function at(input: { instant: Instant; location: Coordinates; system?: HouseSystem }): {
   houses: Houses
   angles: Record<Angle, number>
-  warnings: Warning[]
+  warnings: (DeltaTWarning | HousesWarning)[]
 } {
   const { instant, location } = input
   if (!Number.isFinite(instant?.julianDayUT) || !Number.isFinite(instant?.julianDayTT)) {

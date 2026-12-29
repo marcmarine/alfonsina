@@ -1,7 +1,6 @@
 import type { AspectName } from '../../core/aspects/index.ts'
 import { apparentSiderealTime, trueObliquity } from '../../core/earth/index.ts'
-import type { Instant } from '../../core/time/index.ts'
-import type { Warning } from '../../core/warning.ts'
+import type { DeltaTWarning, Instant, TimeWarning } from '../../core/time/index.ts'
 import {
   BODIES,
   type Body,
@@ -18,10 +17,12 @@ import {
   DEFAULT_HOUSE_SYSTEM,
   type HouseSystem,
   type Houses,
+  type HousesWarning,
   houseOf,
   houses,
 } from '../houses/index.ts'
 import { type Sign, signLongitude, signOf } from '../zodiac/index.ts'
+import type { SunriseWarning } from './sunrise.ts'
 
 export type { Coordinates }
 
@@ -82,12 +83,15 @@ export interface ChartSettings {
   orbs?: AspectOptions['orbs']
 }
 
+/** Every warning a chart can carry. `code` tells which `details` it has. */
+export type ChartWarning = TimeWarning | DeltaTWarning | HousesWarning | SunriseWarning
+
 /** What the astrology layer computes for a chart; the API adds the instant, place and meta. */
 export interface ChartCalculation {
   points: ChartPoints
   houses: Houses
   aspects: Aspect[]
-  warnings: Warning[]
+  warnings: HousesWarning[]
 }
 
 /** The engine call a chart needs. */

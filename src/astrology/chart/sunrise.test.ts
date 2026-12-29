@@ -72,7 +72,7 @@ describe('findSunrise', () => {
       0.01,
     )
     expect(warnings.map((warning) => warning.code)).toEqual(['SUNRISE_CHART'])
-    expect(warnings[0]?.message).toContain(instant.local)
+    expect(warnings[0]?.details).toEqual({ local: instant.local })
   })
 
   it('agrees with a minute-by-minute search', () => {
@@ -149,7 +149,7 @@ describe('findSunrise', () => {
     })
     expect(instant.local).toMatch(/^1990-05-31T00:0\d:\d\d\+01:00$/)
     expect(warnings.map((warning) => warning.code)).toEqual(['SUNRISE_CHART', 'MULTIPLE_SUNRISES'])
-    expect(warnings[1]?.message).toContain('2 times')
+    expect(warnings[1]?.details).toEqual({ date: '1990-05-31', local: instant.local, count: 2 })
   })
 
   it.each([

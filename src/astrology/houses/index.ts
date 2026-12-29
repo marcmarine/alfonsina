@@ -7,6 +7,7 @@ export {
   type HouseSystem,
   type Houses,
   type HousesResult,
+  type HousesWarning,
   houseOf,
   houses,
   isPlacidusDefined,

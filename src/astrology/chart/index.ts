@@ -4,6 +4,7 @@ export {
   type ChartCalculation,
   type ChartPoints,
   type ChartSettings,
+  type ChartWarning,
   type Coordinates,
   calculateChart,
   type PointPlacement,

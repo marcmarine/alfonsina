@@ -190,7 +190,7 @@ The result:
 - **`houses`**: the `system` used and the 12 `cusps`, as longitudes.
 - **`aspects`**: each pair of points once, with the `aspect`, its `orb` and whether it is `applying`. Pairs of angles are left out.
 - **`meta`**: how the chart was computed: the engine and its version, ΔT, the zodiac, the house system asked for and whether the time was given or computed.
-- **`warnings`**: anything that makes the chart less certain, with a `code` and a message.
+- **`warnings`**: anything that makes the chart less certain, with a `code`, a message and its `details`.
 
 A chart is plain data, with no functions, classes or `Date` objects: it serializes to JSON and crosses `postMessage` as it is.
 
@@ -208,14 +208,25 @@ The chart carries a `SUNRISE_CHART` warning: its angles and houses are those of 
 
 ### Warnings
 
-| Code                     | When                                                                                        |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `AMBIGUOUS_LOCAL_TIME`   | The local time happens twice (clocks going back); the first is used.                        |
-| `NONEXISTENT_LOCAL_TIME` | The local time is skipped (clocks going forward); it is moved forward.                      |
-| `DELTA_T_EXTRAPOLATED`   | The date is outside the measured values of ΔT, so the Moon and the angles are less certain. |
-| `PLACIDUS_UNDEFINED`     | Placidus houses do not exist at this latitude; whole-sign houses are used.                  |
-| `SUNRISE_CHART`          | The chart is cast for sunrise, not for a birth time.                                        |
-| `MULTIPLE_SUNRISES`      | The Sun crosses the ascendant more than once that day; the first is used.                   |
+| Code                     | When                                                                                        | `details`                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| `AMBIGUOUS_LOCAL_TIME`   | The local time happens twice (clocks going back); the first is used.                        | `requested`, `local`, `alternative`, `timezone` |
+| `NONEXISTENT_LOCAL_TIME` | The local time is skipped (clocks going forward); it is moved forward.                      | `requested`, `local`, `timezone`                |
+| `DELTA_T_EXTRAPOLATED`   | The date is outside the measured values of ΔT, so the Moon and the angles are less certain. | `utc`, `measured`                               |
+| `PLACIDUS_UNDEFINED`     | Placidus houses do not exist at this latitude; whole-sign houses are used.                  | `latitude`                                      |
+| `SUNRISE_CHART`          | The chart is cast for sunrise, not for a birth time.                                        | `local`                                         |
+| `MULTIPLE_SUNRISES`      | The Sun crosses the ascendant more than once that day; the first is used.                   | `date`, `local`, `count`                        |
+
+`message` is in English. To show warnings in another language, use `code` and `details`; `ChartWarning` tells TypeScript which `details` each code has, so it reports a missing translation:
+
+```ts
+import type { ChartWarning } from 'alfonsina'
+
+const spanish: { [W in ChartWarning as W['code']]: (details: W['details']) => string } = {
+  PLACIDUS_UNDEFINED: ({ latitude }) => `Placidus no está definido a ${latitude}° de latitud.`,
+  // …one per code
+}
+```
 
 ## Aspects between charts
 

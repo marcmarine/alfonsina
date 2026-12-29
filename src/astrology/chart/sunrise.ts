@@ -16,11 +16,24 @@ const STEP = 10 * MINUTE
 const UNIX_EPOCH_JULIAN_DAY = 2440587.5
 const RADIANS_PER_DEGREE = Math.PI / 180
 
+export type SunriseWarning =
+  | Warning<'SUNRISE_CHART', { local: string }>
+  | Warning<
+      'MULTIPLE_SUNRISES',
+      {
+        date: string
+        /** The sunrise used: the first one. */
+        local: string
+        /** Sunrises on that date. */
+        count: number
+      }
+    >
+
 export interface Sunrise {
   /** The sunrise instant, rounded to the second, as a local time. */
   instant: LocalInstant
   /** `SUNRISE_CHART`, and `MULTIPLE_SUNRISES` when the Sun crosses the ascendant twice. */
-  warnings: Warning[]
+  warnings: SunriseWarning[]
 }
 
 /** What the altitude of the Sun's ecliptic point depends on at an instant, in degrees. */
@@ -248,21 +261,24 @@ export function findSunrise(
   if (first === undefined) throw new NoSunriseError(date, coordinates)
 
   const instant = toLocal(toWholeSecond(polish(exact, model, first, start, end)), zone)
-  const warnings: Warning[] = [
+  const warnings: SunriseWarning[] = [
     {
       code: 'SUNRISE_CHART',
       message:
         `No birth time was given: the chart is cast for sunrise, ${instant.local}. Its ` +
         "angles and houses are those of sunrise, not the person's, and the Moon may be off " +
         'by up to about 6.5°, enough to change its sign.',
+      details: { local: instant.local },
     },
   ]
   if (others.length > 0) {
+    const count = others.length + 1
     warnings.push({
       code: 'MULTIPLE_SUNRISES',
       message:
-        `The Sun crosses the ascendant ${others.length + 1} times on ${date} at this ` +
+        `The Sun crosses the ascendant ${count} times on ${date} at this ` +
         `place; the first, ${instant.local}, was used.`,
+      details: { date, local: instant.local, count },
     })
   }
   return { instant, warnings }

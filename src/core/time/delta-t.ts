@@ -160,11 +160,20 @@ export function isDeltaTExtrapolated(julianDay: JulianDayUT): boolean {
   return year < FIRST_YEAR || year > LAST_YEAR
 }
 
+export type DeltaTWarning = Warning<
+  'DELTA_T_EXTRAPOLATED',
+  {
+    utc: string
+    /** Dates with measured values of ΔT. */
+    measured: DateRange
+  }
+>
+
 /**
  * A `DELTA_T_EXTRAPOLATED` warning when ΔT at the instant is extrapolated, or none. Shared
  * by every result whose angles depend on ΔT.
  */
-export function deltaTWarnings(instant: Instant): Warning[] {
+export function deltaTWarnings(instant: Instant): DeltaTWarning[] {
   if (!isDeltaTExtrapolated(instant.julianDayUT)) return []
   const { start, end } = DELTA_T_MODEL.measured
   return [
@@ -173,6 +182,7 @@ export function deltaTWarnings(instant: Instant): Warning[] {
       message:
         `ΔT at ${instant.utc} is extrapolated: measured values cover ${start} to ${end}. ` +
         'The Moon, the angles and the houses are less certain than the other positions.',
+      details: { utc: instant.utc, measured: { start, end } },
     },
   ]
 }

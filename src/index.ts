@@ -15,6 +15,7 @@ export type {
   BodyPlacement,
   ChartPoints,
   ChartSettings,
+  ChartWarning,
   PointPlacement,
 } from './astrology/chart/index.ts'
 export { NoSunriseError } from './astrology/chart/index.ts'

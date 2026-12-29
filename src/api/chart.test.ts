@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createFakeEngine } from '../../tests/engine-conformance/fake-engine.ts'
 import { NoSunriseError } from '../astrology/chart/index.ts'
-import { deltaT } from '../core/time/index.ts'
+import { DELTA_T_MODEL, deltaT } from '../core/time/index.ts'
 import { caelusEngine } from '../engines/caelus/index.ts'
 import { EngineNotReadyError } from '../engines/contract/index.ts'
 import { naelosEngine } from '../engines/naelos/index.ts'
@@ -93,7 +93,10 @@ describe('alfonsina.chart', () => {
     const chart = alfonsina.chart({ ...MADRID, date: '2090-05-15' })
     const [warning] = chart.warnings
     expect(warning?.code).toBe('DELTA_T_EXTRAPOLATED')
-    expect(warning?.message).toContain('2090-05-15T12:30:00Z')
+    expect(warning?.details).toEqual({
+      utc: '2090-05-15T12:30:00Z',
+      measured: DELTA_T_MODEL.measured,
+    })
   })
 
   it('throws EngineNotReadyError outside the loaded dates', async () => {

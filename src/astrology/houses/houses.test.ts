@@ -129,7 +129,7 @@ describe('houses', () => {
     expect(result).toEqual(houses('whole-sign', 100, 69.65, OBLIQUITY).houses)
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.code).toBe('PLACIDUS_UNDEFINED')
-    expect(warnings[0]?.message).toContain('69.65')
+    expect(warnings[0]?.details).toEqual({ latitude: 69.65 })
   })
 
   it('gives no warning for whole-sign houses asked for at a polar latitude', () => {

@@ -214,7 +214,33 @@ chart.instant.local // '1990-05-15T07:03:41+02:00'
 chart.meta.timeSource // 'sunrise'
 ```
 
-The chart carries a `SUNRISE_CHART` warning: its angles and houses are those of sunrise, and the Moon may be off by several degrees. Where the Sun does not rise that day (polar day or night), `chart` throws `NoSunriseError`.
+The chart carries a `SUNRISE_CHART` warning: its angles and houses are those of sunrise, and the Moon may be off by up to about 13°. Where the Sun does not rise that day (polar day or night), `chart` throws `NoSunriseError`.
+
+To tell what holds without a birth time:
+
+- **Angles and houses** are only those of sunrise. To leave their aspects out:
+
+  ```ts
+  const { points, aspects } = chart
+  aspects.filter(({ between }) => between.every((point) => points[point].kind === 'body'))
+  ```
+
+- **Signs** may change during the day: the Moon's on almost half of the days, the Sun's on about one in thirty. Compare both ends of the local day:
+
+  ```ts
+  import { type Body, zodiac } from 'alfonsina'
+  import { time } from 'alfonsina/core'
+
+  const signAt = (body: Body, localTime: string) => {
+    const { instant } = time.fromLocal({ date: '1990-05-15', time: localTime, timezone: 'Europe/Madrid' })
+    return zodiac.signOf(alfonsina.engine.state(body, instant.julianDayTT).longitude)
+  }
+
+  signAt('moon', '00:00') // 'capricorn'
+  signAt('moon', '23:59') // 'aquarius': the sign is uncertain
+  ```
+
+- **Aspects of the Moon** are approximate, since it moves about 13° a day.
 
 ### Warnings
 

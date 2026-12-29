@@ -29,13 +29,18 @@ import {
 const ID = 'naelos'
 
 /**
- * 1551-01-01 to 2649-01-01, 0h TT: the JPL DE440 tables shipped in the naelos-ephemeris
- * package (1550-01-10 to 2649-01-16), with a few days of margin for light-time and speeds.
- * The DE441 tables beyond them are downloaded separately and not supported.
+ * 1551-01-01, 0h TT, to 2649-01-01, 0h TT plus 0.05 day (72 minutes): the JPL DE440 tables
+ * shipped in the naelos-ephemeris package (1550-01-10 to 2649-01-16), with a few days of
+ * margin for light-time and speeds. The DE441 tables beyond them are downloaded separately
+ * and not supported.
+ *
+ * The extra 72 minutes make the UTC day 2648-12-31 fit whole: ΔT, extrapolated to 2649,
+ * puts its end about 36 minutes after 0h TT. The start needs none, since ΔT is positive in
+ * 1551.
  */
 export const NAELOS_COVERAGE: TimeRange = {
   start: 2287550.5 as JulianDayTT,
-  end: 2688587.5 as JulianDayTT,
+  end: 2688587.55 as JulianDayTT,
 }
 
 /** Returns the bytes of a naelos table file, given its name (e.g. `'ne-2000.bin'`). */

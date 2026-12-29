@@ -30,9 +30,9 @@ describe('caelusEngine', () => {
     expect(bodies.size).toBe(10)
   })
 
-  it('covers 1885-01-01 to 2100-01-01, 0h TT', () => {
-    expect(CAELUS_COVERAGE.start).toBe(2409542.5)
-    expect(CAELUS_COVERAGE.end).toBe(2488069.5)
+  it('covers 1885-01-01 to 2100-01-01, 0h TT, plus 0.01 day at each end', () => {
+    expect(CAELUS_COVERAGE.start).toBe(2409542.49)
+    expect(CAELUS_COVERAGE.end).toBe(2488069.51)
   })
 
   // Meeus, Astronomical Algorithms, example 47.a: the Moon on 1992-04-12 at 0h TD,

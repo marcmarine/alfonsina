@@ -14,13 +14,17 @@ import {
 const ID = 'caelus'
 
 /**
- * 1885-01-01 to 2100-01-01, 0h TT. Bounded by Pluto: with the embedded data caelus
- * computes it with the Meeus chapter 37 series, valid 1885–2099. Every other body is
- * validated over a wider span.
+ * 1885-01-01 to 2100-01-01, 0h TT, plus 0.01 day (about 14 minutes) at each end. Bounded by
+ * Pluto: with the embedded data caelus computes it with the Meeus chapter 37 series, valid
+ * 1885–2099. Every other body is validated over a wider span.
+ *
+ * The margin makes the UTC days 1885-01-01 to 2099-12-31 fit whole: ΔT puts their limits
+ * about 6 seconds before 0h TT in 1885 and 3 minutes after it in 2100. The Pluto series
+ * runs smoothly across both limits.
  */
 export const CAELUS_COVERAGE: TimeRange = {
-  start: 2409542.5 as JulianDayTT,
-  end: 2488069.5 as JulianDayTT,
+  start: 2409542.49 as JulianDayTT,
+  end: 2488069.51 as JulianDayTT,
 }
 
 /**

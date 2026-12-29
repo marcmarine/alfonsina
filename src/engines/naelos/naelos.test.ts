@@ -58,9 +58,9 @@ describe('naelosEngine', () => {
     expect(bodies.size).toBe(10)
   })
 
-  it('covers 1551-01-01 to 2649-01-01, 0h TT, within the DE440 tables of the package', () => {
+  it('covers 1551-01-01 to 2649-01-01, 0h TT plus 0.05 day, within the DE440 tables', () => {
     expect(NAELOS_COVERAGE.start).toBe(2287550.5)
-    expect(NAELOS_COVERAGE.end).toBe(2688587.5)
+    expect(NAELOS_COVERAGE.end).toBe(2688587.55)
     expect(tablesFor(NAELOS_COVERAGE.start, NAELOS_COVERAGE.start)).toEqual(['ne-1550.bin'])
     expect(tablesFor(NAELOS_COVERAGE.end, NAELOS_COVERAGE.end)).toEqual(['ne-2600.bin'])
   })

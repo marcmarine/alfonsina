@@ -9,6 +9,7 @@ import {
   type TimeRange,
   UnsupportedBodyError,
 } from '../engines/contract/index.ts'
+import { naelosEngine } from '../engines/naelos/index.ts'
 import { Alfonsina } from './alfonsina.ts'
 
 /** 1950-01-01 and 2050-01-01, 0h TT. */
@@ -50,7 +51,7 @@ describe('Alfonsina.create', () => {
     expect(engine.loads).toEqual([coverage])
   })
 
-  it('works with caelus and no range, though 2100 UTC is past its coverage in TT', async () => {
+  it('works with caelus and no range', async () => {
     const alfonsina = await Alfonsina.create({ engine: caelusEngine() })
     expect(alfonsina.engine.info.id).toBe('caelus')
     expect(alfonsina.engine.state('mars', JD_1950).longitude).toBeTypeOf('number')
@@ -74,6 +75,29 @@ describe('Alfonsina.create', () => {
         range: { start: '1600-01-01', end: '1700-01-01' },
       }),
     ).rejects.toThrow(OutOfRangeError)
+  })
+})
+
+describe('the coverage limits, in whole UTC days', () => {
+  // ΔT moves the UTC midnights away from 0h TT, so each engine's coverage needs some margin.
+  it.each([
+    { id: 'caelus', createEngine: caelusEngine, first: '1885-01-01', last: '2099-12-31' },
+    { id: 'naelos', createEngine: naelosEngine, first: '1551-01-01', last: '2648-12-31' },
+  ])('$id covers $first to $last from start to end', async ({ createEngine, first, last }) => {
+    const endOfLast = `${Number(last.slice(0, 4)) + 1}-01-01T00:00:00Z`
+    const alfonsina = await Alfonsina.create({
+      engine: createEngine(),
+      range: { start: `${first}T00:00:00Z`, end: `${first}T12:00:00Z` },
+    })
+    await alfonsina.load({ start: `${last}T12:00:00Z`, end: endOfLast })
+
+    const location = { latitude: 0, longitude: 0, utcOffset: '+00:00' }
+    for (const [date, time] of [
+      [first, '00:00'],
+      [last, '23:59:59'],
+    ] as const) {
+      expect(alfonsina.chart({ date, time, location }).instant.utc).toContain(`${date}T${time}`)
+    }
   })
 })
 

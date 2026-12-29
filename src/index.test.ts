@@ -6,7 +6,10 @@ import * as alfonsina from './index.ts'
 describe('alfonsina', () => {
   it('exposes the API, the astrology helpers and the error classes', () => {
     expect(Object.keys(alfonsina).sort()).toEqual([
+      'ANGLES',
+      'ASPECT_NAMES',
       'Alfonsina',
+      'BODIES',
       'EngineError',
       'EngineNotReadyError',
       'InvalidDateError',

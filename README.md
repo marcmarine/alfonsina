@@ -197,7 +197,7 @@ The result:
 
 - **`instant`**: the moment as `local` and `utc` text, and as Julian Days in UT and TT.
 - **`points`**: the Sun to Pluto, then the `ascendant`, `mediumCoeli`, `descendant` and `imumCoeli`. Each point has its `longitude`, `sign` and `signLongitude` (degrees within the sign). Bodies also have `latitude`, `longitudeSpeed`, `retrograde` and `house`.
-- **`houses`**: the `system` used and the 12 `cusps`, as longitudes.
+- **`houses`**: the `system` used and the 12 `cusps`, as longitudes. `cusps.map(zodiac.signOf)` gives their signs.
 - **`aspects`**: each pair of points once, with the `aspect`, its `orb` and whether it is `applying`. Pairs of angles are left out.
 - **`meta`**: how the chart was computed: the engine and its version, ΔT, the zodiac, the house system asked for and whether the time was given or computed.
 - **`warnings`**: anything that makes the chart less certain, with a `code`, a message and its `details`.
@@ -289,7 +289,7 @@ zodiac.signLongitude(54.42) // 24.42
 zodiac.signLongitudeParts(54.42) // { sign: 'taurus', degrees: 24, minutes: 25, seconds: 12 }
 ```
 
-Formatting and translations are left to your app.
+Formatting and translations are left to your app. `BODIES`, `ANGLES` and `ASPECT_NAMES`, also in `alfonsina`, list the names a chart uses.
 
 ## Houses and angles
 

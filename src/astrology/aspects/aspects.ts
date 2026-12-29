@@ -183,7 +183,7 @@ export function findAspects(
 /**
  * Aspects within one chart: each pair once, in traditional order, and no pairs of two
  * angles, whose aspects depend only on the place (the ascendant always opposes the
- * descendant). What `chart` uses; not public in 0.1.0.
+ * descendant). What `chart` uses; not public.
  */
 export function aspectsWithin(points: AspectPoints, options: AspectOptions = {}): Aspect[] {
   const settings = criteria(options)

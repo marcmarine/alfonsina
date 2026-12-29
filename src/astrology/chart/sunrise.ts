@@ -267,7 +267,7 @@ export function findSunrise(
       message:
         `No birth time was given: the chart is cast for sunrise, ${instant.local}. Its ` +
         "angles and houses are those of sunrise, not the person's, and the Moon may be off " +
-        'by up to about 6.5°, enough to change its sign.',
+        'by up to about 13°, enough to change its sign.',
       details: { local: instant.local },
     },
   ]

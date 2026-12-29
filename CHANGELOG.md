@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0](https://github.com/marcmarine/alfonsina/compare/alfonsina-v0.2.0...alfonsina-v0.3.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** A date range whose end has no time now includes that whole day.
+
+### Features
+
+* Add typed details to warnings ([1123ca5](https://github.com/marcmarine/alfonsina/commit/1123ca576024be5950f1e42a41d8920767da108b))
+* **core:** Add time.toDateRange ([8e5f2eb](https://github.com/marcmarine/alfonsina/commit/8e5f2eb3bb736cee8627207e1a83c0afdfa89b5f))
+* **core:** Include the end day in date ranges ([ee63c32](https://github.com/marcmarine/alfonsina/commit/ee63c328b8c58a22baab4d5cd1b4ba004a3c29c2))
+* Export the lists of names ([f7f3f33](https://github.com/marcmarine/alfonsina/commit/f7f3f33f891650675d929da571916a643b18d4fb))
+
+
+### Bug Fixes
+
+* **astrology:** Correct the Moon range at sunrise ([e4e6218](https://github.com/marcmarine/alfonsina/commit/e4e6218940d57cf161b50c8f4ededc90d51cb02b))
+* **core:** Warn about ΔT only a year past the data ([6ccb5e8](https://github.com/marcmarine/alfonsina/commit/6ccb5e8d0e65326e87693864db5e6771cdedf252))
+* **engines:** Cover whole UTC days at the limits ([5749c18](https://github.com/marcmarine/alfonsina/commit/5749c189c77ee27f13874a0ec58196fc52986951))
+
 ## [0.2.0](https://github.com/marcmarine/alfonsina/compare/alfonsina-v0.1.0...alfonsina-v0.2.0) (2026-12-06)
 
 

@@ -8,6 +8,7 @@ export {
   fromJulianDayTT,
   fromJulianDayUT,
   fromUTC,
+  toDateRange,
   toJulianDayTT,
   toJulianDayUT,
   toTimeRange,

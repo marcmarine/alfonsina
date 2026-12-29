@@ -94,6 +94,16 @@ Dates are in UTC and both ends are included: an `end` without a time covers that
 
 A chart outside the loaded dates throws `EngineNotReadyError`, whose message says which `load` call to make. With caelus, loading only checks the range against its coverage.
 
+`time.toDateRange` gives the limits of an engine as dates, for `range` or for a form:
+
+```ts
+import { time } from 'alfonsina/core'
+
+time.toDateRange(caelusEngine().info.coverage) // { start: '1885-01-01', end: '2099-12-31' }
+```
+
+They are UTC days too: if your form takes local dates, leave a day of margin at each end.
+
 ### naelos in the browser
 
 In Node.js and Bun, naelos reads its tables from the installed package. Anywhere else, give it a `tables` loader that returns the bytes of a table file:
@@ -282,7 +292,7 @@ houses.houseOf(saturn.longitude, natal.houses.cusps) // 1–12
 
 ## Errors
 
-Every error has a `code` and a message that says what to change. The error classes are exported from `alfonsina`:
+These errors have a `code`, a `message` and a `suggestion` on how to fix the call. Their classes are exported from `alfonsina`:
 
 | Class                  | Code                | When                                              |
 | ---------------------- | ------------------- | ------------------------------------------------- |
@@ -293,7 +303,7 @@ Every error has a `code` and a message that says what to change. The error class
 | `EngineNotReadyError`  | `ENGINE_NOT_READY`  | A date outside the loaded range.                  |
 | `UnsupportedBodyError` | `UNSUPPORTED_BODY`  | A body the engine does not compute.               |
 
-`OutOfRangeError`, `EngineNotReadyError` and `UnsupportedBodyError` extend `EngineError`. Coordinates, settings, orbs and other arguments out of range throw a `RangeError`.
+`OutOfRangeError`, `EngineNotReadyError` and `UnsupportedBodyError` extend `EngineError`. Coordinates, settings, orbs and other arguments out of range throw a plain `RangeError`.
 
 ```ts
 import { EngineNotReadyError } from 'alfonsina'

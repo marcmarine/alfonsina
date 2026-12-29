@@ -8,6 +8,7 @@ import {
   fromJulianDayTT,
   fromJulianDayUT,
   fromUTC,
+  toDateRange,
   toJulianDayTT,
   toJulianDayUT,
   toTimeRange,
@@ -90,6 +91,28 @@ describe('toTimeRange', () => {
 
   it('rejects an invalid end', () => {
     expect(() => toTimeRange({ start: '1900-01-01', end: 'later' })).toThrow(InvalidDateError)
+  })
+})
+
+describe('toDateRange', () => {
+  it('reverses toTimeRange', () => {
+    for (const range of [
+      { start: '1551-01-01', end: '1885-01-01' },
+      { start: '2024-02-29', end: '2024-02-29' },
+      { start: '1900-01-01', end: '2648-12-31' },
+    ]) {
+      expect(toDateRange(toTimeRange(range))).toEqual(range)
+    }
+  })
+
+  it('leaves out the days that do not fit whole', () => {
+    const range = toTimeRange({ start: '1990-05-15T00:01:00Z', end: '1990-05-18T23:59:00Z' })
+    expect(toDateRange(range)).toEqual({ start: '1990-05-16', end: '1990-05-17' })
+  })
+
+  it('rejects a range without a whole day', () => {
+    const range = toTimeRange({ start: '1990-05-15T06:00:00Z', end: '1990-05-16T18:00:00Z' })
+    expect(() => toDateRange(range)).toThrow(InvalidDateError)
   })
 })
 

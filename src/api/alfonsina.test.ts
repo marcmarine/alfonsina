@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeEngine } from '../../tests/engine-conformance/fake-engine.ts'
-import { fromUTC } from '../core/time/index.ts'
+import { fromUTC, toDateRange } from '../core/time/index.ts'
 import { caelusEngine } from '../engines/caelus/index.ts'
 import {
   type AstronomyEngine,
@@ -91,6 +91,7 @@ describe('the coverage limits, in whole UTC days', () => {
       range: { start: `${first}T00:00:00Z`, end: `${first}T12:00:00Z` },
     })
     await alfonsina.load({ start: `${last}T12:00:00Z`, end: endOfLast })
+    expect(toDateRange(alfonsina.engine.info.coverage)).toEqual({ start: first, end: last })
 
     const location = { latitude: 0, longitude: 0, utcOffset: '+00:00' }
     for (const [date, time] of [

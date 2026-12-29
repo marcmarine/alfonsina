@@ -5,6 +5,8 @@ import { InvalidDateError } from './errors.ts'
 import type { DateRange, Instant } from './types.ts'
 
 const SECONDS_PER_DAY = 86_400
+/** In days. */
+const MILLISECOND = 1 / 86_400_000
 
 /**
  * Brands a number as a Julian Day in TT. For numbers computed by external code, such as a
@@ -91,4 +93,25 @@ export function toTimeRange(range: DateRange): TimeRange {
     )
   }
   return { start, end }
+}
+
+/**
+ * The whole UTC days that fit in a `TimeRange`, e.g. an engine's `info.coverage`: the
+ * inverse of `toTimeRange`.
+ *
+ * @throws {InvalidDateError} If no whole day fits.
+ */
+export function toDateRange(range: TimeRange): DateRange {
+  // The tolerance absorbs the rounding of Julian Days at midnight.
+  const first = Math.ceil(toJulianDayUT(range.start) - 0.5 - MILLISECOND) + 0.5
+  const last = Math.floor(toJulianDayUT(range.end) - 0.5 + MILLISECOND) - 0.5
+  if (!(first <= last)) {
+    throw new InvalidDateError(
+      `${range.start}/${range.end}`,
+      'no whole UTC day fits in the range',
+      'Give a range in Julian Days TT that holds at least one day from 0h to 24h UTC.',
+    )
+  }
+  const dateOf = (julianDay: number) => utcFromJulianDay(julianDay).split('T')[0] as string
+  return { start: dateOf(first), end: dateOf(last) }
 }
